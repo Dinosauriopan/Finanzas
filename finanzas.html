@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reporte Financiero Familiar</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      /* --- ESTILOS GENERALES --- */
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f6f9;
+        margin: 0;
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .main-wrapper {
+        width: 100%;
+        max-width: 1100px;
+      }
+
+      /* --- DASHBOARD --- */
+      .dashboard-header {
+        background: linear-gradient(135deg, #4e54c8, #8f94fb);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(78, 84, 200, 0.3);
+        margin-bottom: 30px;
+      }
+      .dashboard-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .dashboard-header p {
+        margin: 10px 0 0 0;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .cards-container {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+      }
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        flex: 1;
+        min-width: 250px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border-top: 6px solid #ccc;
+      }
+      .card.ingresos {
+        border-top-color: #2ecc71;
+      }
+      .card.gastos {
+        border-top-color: #e74c3c;
+      }
+      .card.saldo {
+        border-top-color: #3498db;
+      }
+      .card h2 {
+        font-size: 16px;
+        color: #333;
+        margin: 0 0 10px;
+        font-weight: 600;
+      }
+      .amount {
+        font-size: 32px;
+        font-weight: 800;
+        display: block;
+        margin-bottom: 5px;
+      }
+      .ingresos .amount {
+        color: #27ae60;
+      }
+      .gastos .amount {
+        color: #c0392b;
+      }
+      .saldo .amount {
+        color: #2980b9;
+      }
+      .description {
+        font-size: 13px;
+        color: #7f8c8d;
+        margin: 0;
+      }
+
+      /* --- GRÁFICOS --- */
+      .charts-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+      .chart-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        flex: 1;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .chart-title {
+        color: #4361ee;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        width: 100%;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+      }
+      .chart-container {
+        position: relative;
+        height: 250px;
+        width: 100%;
+      }
+
+      /* --- TABLAS --- */
+      .tables-section {
+        background-color: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+      .section-header {
+        color: #4361ee;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+      }
+      .section-header i {
+        margin-right: 10px;
+      }
+      .table-subtitle {
+        font-size: 18px;
+        font-weight: 700;
+        color: #444;
+        margin: 20px 0 15px;
+        border-left: 4px solid #4361ee;
+        padding-left: 10px;
+      }
+      .finance-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #eee;
+        margin-bottom: 30px;
+      }
+      .finance-table thead tr {
+        background-color: #4361ee;
+        color: white;
+        text-align: left;
+      }
+      .finance-table th,
+      .finance-table td {
+        padding: 12px 20px;
+      }
+      .finance-table tbody tr {
+        background-color: #eafcf1;
+        color: #2d3436;
+        font-size: 14px;
+        border-bottom: 1px solid #fff;
+      }
+      .finance-table th:last-child,
+      .finance-table td:last-child {
+        text-align: right;
+      }
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 20px;
+        background-color: #fafafa;
+        font-weight: 700;
+        color: #333;
+        border-top: 2px solid #eee;
+        margin-top: -30px;
+        margin-bottom: 30px;
+        border-radius: 0 0 8px 8px;
+      }
+      .tag {
+        font-weight: 700;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        text-transform: uppercase;
+      }
+      .tag.fijo {
+        color: #155724;
+        background-color: #d4edda;
+      }
+      .tag.variable {
+        color: #721c24;
+        background-color: #f8d7da;
+      }
+
+      /* --- ANÁLISIS --- */
+      .analysis-section {
+        background-color: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 40px;
+      }
+      .analysis-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #4e54c8;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+      }
+      .analysis-title i {
+        margin-right: 12px;
+      }
+      .analysis-subtitle {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 25px 0 15px;
+        display: flex;
+        align-items: center;
+      }
+      .text-purple {
+        color: #8e44ad;
+      }
+      .text-pink {
+        color: #e91e63;
+      }
+      .analysis-subtitle i {
+        margin-right: 10px;
+        font-size: 20px;
+      }
+      .analysis-box {
+        background-color: #f8f9fe;
+        border-left: 5px solid #4e54c8;
+        padding: 20px;
+        border-radius: 0 8px 8px 0;
+        color: #444;
+        line-height: 1.6;
+        text-align: justify;
+      }
+      .analysis-box.warning {
+        background-color: #fff5f8;
+        border-left-color: #e91e63;
+      }
+
+      /* --- RECOMENDACIONES (NUEVO) --- */
+      .recommendations-title {
+        color: #4361ee;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+      }
+      .recommendations-container {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .rec-card {
+        background: linear-gradient(
+          135deg,
+          #4facfe 0%,
+          #00f2fe 100%
+        ); /* Gradiente Azul Claro */
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        flex: 1;
+        min-width: 250px;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        transition: transform 0.2s;
+      }
+      .rec-card:nth-child(2) {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      } /* Opción Verde para variedad o borrar para todo azul */
+      .rec-card:nth-child(2) {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      } /* Azul/Morado */
+
+      /* Forzamos el azul de tu imagen para las 3 tarjetas */
+      .rec-card {
+        background: linear-gradient(135deg, #2980b9, #6dd5fa);
+      }
+
+      .rec-card:hover {
+        transform: translateY(-5px);
+      }
+      .rec-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+      .rec-header i {
+        font-size: 24px;
+        margin-right: 10px;
+        opacity: 0.9;
+      }
+      .rec-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .rec-card p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        opacity: 0.95;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-wrapper">
+      <div class="dashboard-header">
+        <h1><i class="fas fa-chart-line"></i> Análisis Financiero Familiar</h1>
+        <p>Diciembre 2025 - Resumen de ingresos, gastos y recomendaciones</p>
+      </div>
+
+      <div class="cards-container">
+        <div class="card ingresos">
+          <h2>Ingresos Totales</h2>
+          <span class="amount">$81,700</span>
+          <p class="description">Sueldos, aguinaldos y otros</p>
+        </div>
+        <div class="card gastos">
+          <h2>Gastos Totales</h2>
+          <span class="amount">$79,344</span>
+          <p class="description">Fijos + Variables</p>
+        </div>
+        <div class="card saldo">
+          <h2>Saldo Familiar</h2>
+          <span class="amount">$2,356</span>
+          <p class="description">Excedente final disponible</p>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">
+            <i class="fas fa-money-bill-wave"></i> Ingresos
+          </div>
+          <div class="chart-container">
+            <canvas id="ingresosChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">
+            <i class="fas fa-shopping-cart"></i> Gastos
+          </div>
+          <div class="chart-container"><canvas id="gastosChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="tables-section">
+        <div class="section-header">
+          <i class="fas fa-list-alt"></i> Desglose Detallado
+        </div>
+
+        <div class="table-subtitle">Ingresos</div>
+        <table class="finance-table">
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>Tipo</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sueldos + Aguinaldos</td>
+              <td><span class="tag fijo">Fijo</span></td>
+              <td>$61,700</td>
+            </tr>
+            <tr>
+              <td>Otros ingresos</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$20,000</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="total-row">
+          <span>Total Ingresos</span><span style="color: #27ae60">$81,700</span>
+        </div>
+
+        <div class="table-subtitle">Gastos</div>
+        <table class="finance-table">
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>Tipo</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alimentos</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$25,000</td>
+            </tr>
+            <tr>
+              <td>Hipoteca</td>
+              <td><span class="tag fijo">Fijo</span></td>
+              <td>$21,000</td>
+            </tr>
+            <tr>
+              <td>Deudas</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$8,000</td>
+            </tr>
+            <tr>
+              <td>Pasajes</td>
+              <td><span class="tag fijo">Fijo</span></td>
+              <td>$5,000</td>
+            </tr>
+            <tr>
+              <td>Despensa</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$5,000</td>
+            </tr>
+            <tr>
+              <td>Gastos Médicos</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$5,000</td>
+            </tr>
+            <tr>
+              <td>Gasolina</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$4,000</td>
+            </tr>
+            <tr>
+              <td>Mantenimiento Auto</td>
+              <td><span class="tag variable">Variable</span></td>
+              <td>$2,000</td>
+            </tr>
+            <tr>
+              <td>Luz</td>
+              <td><span class="tag fijo">Fijo</span></td>
+              <td>$2,000</td>
+            </tr>
+            <tr>
+              <td>Gas / Tel / Agua</td>
+              <td><span class="tag fijo">Fijo</span></td>
+              <td>$2,344</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="total-row">
+          <span>Total Gastos</span><span style="color: #c0392b">$79,344</span>
+        </div>
+      </div>
+
+      <div class="analysis-section">
+        <div class="analysis-title">
+          <i class="fas fa-user-circle"></i> Análisis Personal
+        </div>
+        <div class="analysis-subtitle text-purple">
+          <i class="fas fa-search-dollar"></i> Situación Actual
+        </div>
+        <div class="analysis-box">
+          Al analizar nuestras finanzas familiares de este mes, observo que
+          cerramos con un saldo positivo de $2,356 MXN. Si bien es bueno no
+          estar en números rojos, el margen es extremadamente reducido,
+          representando apenas un 3% de nuestros ingresos totales. Me llama
+          poderosamente la atención que el gasto en Alimentos ($25,000 MXN) es
+          superior incluso al pago de la Hipoteca ($21,000 MXN), convirtiéndose
+          en nuestra salida de dinero más fuerte del mes.
+        </div>
+        <div class="analysis-subtitle text-pink">
+          <i class="fas fa-exclamation-triangle"></i> Preocupaciones
+        </div>
+        <div class="analysis-box warning">
+          La principal vulnerabilidad que detecto es nuestra dependencia de los
+          ingresos variables. Si no hubiéramos tenido los $20,000 MXN de "Otros
+          ingresos", nuestro sueldo fijo ($61,700) no habría sido suficiente
+          para cubrir los gastos de $79,344, dejándonos con un déficit
+          importante. Además, el rubro de Deudas ($8,000 MXN) sigue consumiendo
+          una parte considerable del presupuesto que podría destinarse al
+          ahorro.
+        </div>
+
+        <br />
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0" />
+        <br />
+
+        <div class="recommendations-title">
+          <i class="fas fa-lightbulb"></i> Mis recomendaciones para la familia
+        </div>
+
+        <div class="recommendations-container">
+          <div class="rec-card">
+            <div class="rec-header">
+              <i class="fas fa-utensils"></i>
+              <h3>Optimizar Alimentación</h3>
+            </div>
+            <p>
+              El gasto de $25,000 en alimentos es desproporcionado. Sugiero
+              cocinar más en casa y establecer un presupuesto límite semanal
+              para reducir este rubro al menos un 20%.
+            </p>
+          </div>
+
+          <div class="rec-card">
+            <div class="rec-header">
+              <i class="fas fa-hand-holding-usd"></i>
+              <h3>Atacar las Deudas</h3>
+            </div>
+            <p>
+              Los $8,000 mensuales en deudas nos quitan liquidez. Recomiendo
+              usar cualquier ingreso extra (aguinaldos o bonos) para liquidarlas
+              y liberar ese flujo mensual.
+            </p>
+          </div>
+
+          <div class="rec-card">
+            <div class="rec-header">
+              <i class="fas fa-piggy-bank"></i>
+              <h3>Crear Fondo de Respaldo</h3>
+            </div>
+            <p>
+              Con un margen de solo $2,356, cualquier imprevisto nos pondría en
+              números rojos. Es vital ahorrar el 100% del remanente para
+              emergencias.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const ctxIngresos = document
+        .getElementById("ingresosChart")
+        .getContext("2d");
+      new Chart(ctxIngresos, {
+        type: "doughnut",
+        data: {
+          labels: ["Sueldos Fijos", "Otros Variables"],
+          datasets: [
+            {
+              data: [61700, 20000],
+              backgroundColor: ["#4361ee", "#f72585"],
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+        },
+      });
+
+      const ctxGastos = document.getElementById("gastosChart").getContext("2d");
+      new Chart(ctxGastos, {
+        type: "pie",
+        data: {
+          labels: [
+            "Hipoteca",
+            "Alimentos",
+            "Deudas",
+            "Pasajes",
+            "Médicos",
+            "Despensa",
+            "Gasolina",
+            "Otros",
+          ],
+          datasets: [
+            {
+              data: [21000, 25000, 8000, 5000, 5000, 5000, 4000, 6344],
+              backgroundColor: [
+                "#4cc9f0",
+                "#4361ee",
+                "#3a0ca3",
+                "#7209b7",
+                "#f72585",
+                "#ff9e00",
+                "#ff006e",
+                "#ced4da",
+              ],
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "right",
+              labels: { boxWidth: 10, font: { size: 10 } },
+            },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>
